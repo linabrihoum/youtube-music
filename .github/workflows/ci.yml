@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The backend doesn't exist until Phase 0 is finished; skip cleanly
+      # until then so CI is green from day one.
+      - name: Lint and test backend
+        run: |
+          if [ ! -d backend ]; then
+            echo "No backend/ yet — skipping."
+            exit 0
+          fi
+          cd backend
+          pip install -e ".[dev]"
+          ruff check .
+          pytest
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint and test frontend
+        run: |
+          if [ ! -d frontend ]; then
+            echo "No frontend/ yet — skipping."
+            exit 0
+          fi
+          cd frontend
+          npm ci
+          npm run lint
+          npm test --if-present
